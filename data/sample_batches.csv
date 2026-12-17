@@ -1,0 +1,11 @@
+batch_id,product,storage_temp_c,relative_humidity_pct,ph,water_activity,initial_microbial_load_log_cfu_g,packaging,preservative,temp_abuse_hours,days_in_storage
+DEMO-01,Raw Chicken,4,80,6.2,0.99,4.0,MAP,0,0,3
+DEMO-02,Raw Chicken,10,80,6.2,0.99,4.0,Air,0,6,2
+DEMO-03,Paneer,4,75,5.8,0.97,3.5,Vacuum,1,0,5
+DEMO-04,Paneer,30,75,5.8,0.97,3.5,Air,0,0,1
+DEMO-05,Pasteurized Milk,4,70,6.7,0.995,2.5,Sealed,0,2,6
+DEMO-06,Curd (Dahi),6,70,4.4,0.98,2.0,Sealed,0,0,7
+DEMO-07,White Bread,28,85,5.6,0.95,1.5,Sealed,1,0,4
+DEMO-08,Spinach,4,92,6.3,0.99,4.5,MAP,0,0,4
+DEMO-09,Cooked Rice,25,70,6.5,0.97,3.0,Air,0,0,0.5
+DEMO-10,Fresh Fish (Rohu),0,90,6.6,0.99,3.5,Vacuum,0,0,8

@@ -1,0 +1,6 @@
+model,mae_days,mae_std,mape_pct,r2,fit_seconds
+Gradient boosting + domain features,0.9997,0.0355,12.675,0.966,1.2924
+Gradient boosting,1.0362,0.0274,12.7495,0.9623,1.2267
+Random forest,1.5184,0.0613,20.6789,0.9216,1.676
+Ridge regression (log target),2.3806,0.1268,30.7855,0.7972,0.0265
+Product median (baseline),5.7155,0.2432,107.5124,0.1428,0.0062

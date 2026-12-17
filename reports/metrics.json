@@ -1,0 +1,162 @@
+{
+  "dataset": {
+    "rows": 12000,
+    "train_rows": 9600,
+    "test_rows": 2400,
+    "products": 12,
+    "seed": 42
+  },
+  "best_model": "Gradient boosting + domain features",
+  "test_regression": {
+    "mae_days": 0.9957,
+    "rmse_days": 1.9311,
+    "mape_pct": 11.9189,
+    "r2": 0.9628,
+    "within_20pct": 85.6667
+  },
+  "test_quality_status": {
+    "accuracy": 0.8729,
+    "macro_f1": 0.8689
+  },
+  "improvement_vs_baseline_pct": 82.6,
+  "cv_comparison": [
+    {
+      "model": "Gradient boosting + domain features",
+      "mae_days": 0.9997,
+      "mae_std": 0.0355,
+      "mape_pct": 12.675,
+      "r2": 0.966,
+      "fit_seconds": 1.2924
+    },
+    {
+      "model": "Gradient boosting",
+      "mae_days": 1.0362,
+      "mae_std": 0.0274,
+      "mape_pct": 12.7495,
+      "r2": 0.9623,
+      "fit_seconds": 1.2267
+    },
+    {
+      "model": "Random forest",
+      "mae_days": 1.5184,
+      "mae_std": 0.0613,
+      "mape_pct": 20.6789,
+      "r2": 0.9216,
+      "fit_seconds": 1.676
+    },
+    {
+      "model": "Ridge regression (log target)",
+      "mae_days": 2.3806,
+      "mae_std": 0.1268,
+      "mape_pct": 30.7855,
+      "r2": 0.7972,
+      "fit_seconds": 0.0265
+    },
+    {
+      "model": "Product median (baseline)",
+      "mae_days": 5.7155,
+      "mae_std": 0.2432,
+      "mape_pct": 107.5124,
+      "r2": 0.1428,
+      "fit_seconds": 0.0062
+    }
+  ],
+  "per_product": {
+    "Cooked Rice": {
+      "mae_days": 0.164,
+      "rmse_days": 0.274,
+      "mape_pct": 14.118,
+      "r2": 0.968,
+      "within_20pct": 82.0
+    },
+    "Curd (Dahi)": {
+      "mae_days": 1.063,
+      "rmse_days": 1.836,
+      "mape_pct": 9.796,
+      "r2": 0.967,
+      "within_20pct": 90.5
+    },
+    "Fresh Fish (Rohu)": {
+      "mae_days": 0.782,
+      "rmse_days": 1.111,
+      "mape_pct": 10.1,
+      "r2": 0.957,
+      "within_20pct": 91.0
+    },
+    "Idli/Dosa Batter": {
+      "mae_days": 0.371,
+      "rmse_days": 0.742,
+      "mape_pct": 14.215,
+      "r2": 0.95,
+      "within_20pct": 77.5
+    },
+    "Minced Mutton": {
+      "mae_days": 0.844,
+      "rmse_days": 1.301,
+      "mape_pct": 15.952,
+      "r2": 0.968,
+      "within_20pct": 79.5
+    },
+    "Orange Juice (Pasteurized)": {
+      "mae_days": 2.229,
+      "rmse_days": 4.095,
+      "mape_pct": 10.833,
+      "r2": 0.946,
+      "within_20pct": 86.5
+    },
+    "Paneer": {
+      "mae_days": 0.702,
+      "rmse_days": 1.124,
+      "mape_pct": 12.32,
+      "r2": 0.963,
+      "within_20pct": 84.5
+    },
+    "Pasteurized Milk": {
+      "mae_days": 1.314,
+      "rmse_days": 2.091,
+      "mape_pct": 9.763,
+      "r2": 0.962,
+      "within_20pct": 90.0
+    },
+    "Raw Chicken": {
+      "mae_days": 1.217,
+      "rmse_days": 1.95,
+      "mape_pct": 11.678,
+      "r2": 0.952,
+      "within_20pct": 88.5
+    },
+    "Spinach": {
+      "mae_days": 0.712,
+      "rmse_days": 1.256,
+      "mape_pct": 12.857,
+      "r2": 0.934,
+      "within_20pct": 86.5
+    },
+    "Tomato": {
+      "mae_days": 1.076,
+      "rmse_days": 1.959,
+      "mape_pct": 10.859,
+      "r2": 0.955,
+      "within_20pct": 85.5
+    },
+    "White Bread": {
+      "mae_days": 1.475,
+      "rmse_days": 2.49,
+      "mape_pct": 10.536,
+      "r2": 0.933,
+      "within_20pct": 86.0
+    }
+  },
+  "permutation_importance_mae_days": {
+    "storage_temp_c": 8.3157,
+    "product": 3.9993,
+    "ph": 3.0672,
+    "initial_microbial_load_log_cfu_g": 2.255,
+    "packaging": 1.2788,
+    "water_activity": 0.8148,
+    "temp_abuse_hours": 0.7604,
+    "preservative": 0.5183,
+    "relative_humidity_pct": 0.1883,
+    "category": 0.0017
+  }
+}
