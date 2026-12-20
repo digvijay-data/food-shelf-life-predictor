@@ -2,6 +2,7 @@
 
 **Predict how many days a food batch stays safe and acceptable, from its storage conditions, and get quantified advice to make it last longer.**
 
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://food-shelf-life-predictor.streamlit.app)
 [![CI](https://github.com/digvijay-data/food-shelf-life-predictor/actions/workflows/ci.yml/badge.svg)](https://github.com/digvijay-data/food-shelf-life-predictor/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-gradient%20boosting-orange)
@@ -12,9 +13,33 @@ Built by a **Food Technologist turned data scientist**: the model combines gradi
 predictive-microbiology domain knowledge (Ratkowsky temperature model, gamma-concept hurdles) across
 **12 Indian and global food products**, from paneer and dahi to raw chicken, idli batter and orange juice.
 
-![App screenshot](docs/screenshots/01_fresh_paneer.png)
+**[▶ Live demo](https://food-shelf-life-predictor.streamlit.app)** ·
+[Problem](#problem) ·
+[Solution](#solution) ·
+[Tech stack](#tech-stack) ·
+[Results](#results) ·
+[Screenshots](#screenshots) ·
+[Run it](#run-it)
+
+![Demo](docs/screenshots/demo.gif)
+
+*Raw chicken: as storage temperature rises and a cold-chain break is added, predicted shelf life
+collapses from ~7 days to ~1 day, the status turns red and the app ranks the fixes.*
+
+## 📌 Project summary
+
+| | |
+|---|---|
+| **Business problem** | A printed "best before" date assumes ideal storage. Real cold chains break, so good food is wasted and spoiled food gets sold. |
+| **Solution** | An ML model that predicts the *actual* shelf life of each batch from its storage conditions and lab values, plus a status call and ranked, quantified fixes. |
+| **Tech used** | Python, pandas, NumPy, scikit-learn (gradient boosting), predictive-microbiology models, Streamlit, Plotly, Matplotlib, pytest, GitHub Actions |
+| **Final output** | A Streamlit web app (single-batch prediction, what-if curve, advice, CSV batch scoring), a CLI, a Python API and an evaluation report |
+| **Results** | R² 0.963, MAE 1.0 day, 87 % correct Fresh / Consume Soon / Spoiled calls, 83 % less error than a fixed label date |
+| **Run it** | `make install && make app`, or open the [live demo](https://food-shelf-life-predictor.streamlit.app) |
 
 ---
+
+<a id="results"></a>
 
 ## ✨ Results at a glance
 
@@ -29,6 +54,8 @@ predictive-microbiology domain knowledge (Ratkowsky temperature model, gamma-con
 
 > The data include ~10 % batch-to-batch noise by design, so ~8 % MAPE is the best any model can do.
 > The model is within a few points of that floor.
+
+<a id="problem"></a>
 
 ## 🧩 The business problem
 
@@ -46,13 +73,52 @@ This tool answers three questions for any batch:
 Typical users: dairy and meat processors, cloud kitchens, quick-commerce dark stores, cold-chain
 logistics and QA teams.
 
+<a id="solution"></a>
+
 ## 🔬 How it works
 
+### Architecture
+
+```mermaid
+flowchart LR
+    subgraph IN["📥 Inputs"]
+        A1["Product & packaging"]
+        A2["Storage temperature<br/>& humidity"]
+        A3["Lab values<br/>pH · aw · microbial load"]
+        A4["Cold-chain break<br/>(hours at 25 °C)"]
+    end
+    subgraph ML["🧠 Model pipeline (scikit-learn)"]
+        B1["Domain features<br/>temperature growth index,<br/>log headroom, abuse growth-days"]
+        B2["Gradient boosting<br/>on log(shelf life)"]
+        B1 --> B2
+    end
+    subgraph OUT["📤 Outputs"]
+        C1["Shelf life (days)"]
+        C2["Remaining days &<br/>Fresh / Consume Soon / Spoiled"]
+        C3["What-if temperature curve"]
+        C4["Ranked fixes<br/>e.g. 'Store at 4 °C: +4.5 days'"]
+    end
+    IN --> B1
+    B2 --> C1 --> C2
+    B2 --> C3
+    B2 --> C4
+    OUT --> UI["🖥️ Streamlit app · CLI · Python API"]
 ```
- Batch data ─► Domain features ─► Gradient boosting (log target) ─► Shelf life (days)
- (product, T, RH, pH,  (temperature growth index,                     │
-  aw, microbial load,   log headroom to spoilage,                     ├─► Remaining days + status
-  packaging, abuse h)   abuse growth-days, ...)                       └─► What-if curves + advice
+
+### Training workflow
+
+```mermaid
+flowchart LR
+    P["products.py<br/>12 products + food-science parameters"] --> S["simulate.py<br/>Ratkowsky + gamma-concept kinetics<br/>12,000 batches + 10 % noise"]
+    S --> D[("data/food_shelf_life.csv")]
+    D --> SPLIT["Stratified 80/20 split by product"]
+    SPLIT --> CV["5-fold CV: 5 candidate models"]
+    CV --> BEST["Best: gradient boosting + domain features"]
+    BEST --> EVAL["Hold-out evaluation<br/>MAE · MAPE · R² · status accuracy · per product"]
+    EVAL --> ART["models/*.joblib · reports/metrics.json · reports/figures/"]
+    ART --> APP["Streamlit app"]
+    T["pytest: food-science sanity checks<br/>+ model quality gates"] -.-> S
+    T -.-> BEST
 ```
 
 ### 1. Data: predictive-microbiology simulation
@@ -108,6 +174,42 @@ The model's temperature response (solid) tracks the kinetic ground truth (dotted
 
 Status errors happen almost only between neighbouring classes, near the 50 % / 100 % boundaries.
 
+<a id="tech-stack"></a>
+
+## 🛠️ Tech stack
+
+| Layer | Tools |
+|---|---|
+| Language | Python 3.10+ |
+| Data | pandas, NumPy |
+| Domain modelling | Ratkowsky square-root model, gamma concept (predictive microbiology) |
+| Machine learning | scikit-learn: HistGradientBoosting, Random Forest, Ridge, custom transformer, permutation importance |
+| Visualisation | Matplotlib, Seaborn, Plotly |
+| App | Streamlit (deployable to Streamlit Community Cloud) |
+| Quality | pytest (34 tests), ruff, GitHub Actions CI |
+
+## 🗂️ Dataset
+
+- `data/food_shelf_life.csv`: 12,000 batches, 12 products (simulated, see above)
+- `data/sample_batches.csv`: 10 ready-made demo batches for the app and CLI
+
+| Column | Meaning | Unit |
+|---|---|---|
+| `product`, `category` | Food product and its group | text |
+| `storage_temp_c` | Storage temperature | °C |
+| `relative_humidity_pct` | Storage relative humidity | % |
+| `ph` | Product pH | – |
+| `water_activity` | Water activity (a<sub>w</sub>) | 0–1 |
+| `initial_microbial_load_log_cfu_g` | Microbial count at packing | log10 CFU/g |
+| `packaging` | Air, Sealed, Vacuum or MAP | text |
+| `preservative` | Permitted preservative added | 0 / 1 |
+| `temp_abuse_hours` | Cold-chain break at ~25 °C | hours |
+| `shelf_life_days` | **Target:** days until the spoilage level is reached | days |
+| `days_in_storage` | Age of the batch when inspected | days |
+| `quality_status` | Fresh (<50 % of life used), Consume Soon (50–100 %), Spoiled | text |
+
+<a id="screenshots"></a>
+
 ## 🖥️ Streamlit app: screenshots
 
 All screenshots are taken from the running app (`make app`).
@@ -134,6 +236,8 @@ load and humidity. Here, pasteurized milk on day 7 is *Consume Soon*.
 **5. Model performance:** live test-set metrics and evaluation charts.
 
 ![Model performance](docs/screenshots/05_model_performance.png)
+
+<a id="run-it"></a>
 
 ## 🚀 Quick start
 
@@ -170,6 +274,20 @@ model.recommendations(batch)
 # ['Switch packaging from Air to MAP: +2.1 days', 'Store at 4 °C instead of 8 °C: +1.8 days', ...]
 ```
 
+## 🌐 Live demo
+
+**[food-shelf-life-predictor.streamlit.app](https://food-shelf-life-predictor.streamlit.app)**
+
+To deploy your own copy (free):
+
+1. Fork or push this repo to GitHub.
+2. Go to [share.streamlit.io](https://share.streamlit.io) → **Create app** → pick this repo.
+3. Branch `main`, main file `app/streamlit_app.py`, app URL `food-shelf-life-predictor`.
+4. Under *Advanced settings* choose Python 3.12 and click **Deploy**.
+
+The trained model ships with the repo. If the cloud's scikit-learn version cannot load it,
+the app retrains itself on first start (about 30 seconds).
+
 ## 📁 Project structure
 
 ```
@@ -178,7 +296,9 @@ food-shelf-life-predictor/
 ├── data/
 │   ├── food_shelf_life.csv       # 12,000 simulated batches
 │   └── sample_batches.csv        # 10 demo batches for the CLI / app
-├── docs/screenshots/              # app screenshots used in this README
+├── docs/
+│   ├── screenshots/              # demo GIF + app screenshots
+│   └── diagrams/                 # architecture + training workflow (PNG)
 ├── models/shelf_life_model.joblib
 ├── notebooks/01_eda_and_modeling.ipynb   # EDA, hurdle analysis, model walkthrough
 ├── reports/
