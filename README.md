@@ -12,7 +12,7 @@ Built by a **Food Technologist turned data scientist**: the model combines gradi
 predictive-microbiology domain knowledge (Ratkowsky temperature model, gamma-concept hurdles) across
 **12 Indian and global food products**, from paneer and dahi to raw chicken, idli batter and orange juice.
 
-![App screenshot](docs/images/app_predict.png)
+![App screenshot](docs/screenshots/01_fresh_paneer.png)
 
 ---
 
@@ -108,16 +108,32 @@ The model's temperature response (solid) tracks the kinetic ground truth (dotted
 
 Status errors happen almost only between neighbouring classes, near the 50 % / 100 % boundaries.
 
-## 🖥️ Streamlit app
+## 🖥️ Streamlit app: screenshots
 
-| Predict + what-if + advice | Batch CSV scoring | Model performance |
-|---|---|---|
-| ![](docs/images/app_predict.png) | ![](docs/images/app_batch.png) | ![](docs/images/app_model.png) |
+All screenshots are taken from the running app (`make app`).
 
-- **Predict:** set product, temperature, packaging, abuse hours and lab values; see shelf life,
-  remaining days, a status badge, an interactive temperature what-if curve and ranked advice.
-- **Batch upload:** score a whole CSV of batches and download the predictions.
-- **Model performance:** live metrics and evaluation charts.
+**1. Fresh batch:** paneer at 4 °C, 1 day in storage. Shows shelf life, remaining days, status,
+an interactive temperature what-if curve and ranked, quantified advice.
+
+![Fresh paneer](docs/screenshots/01_fresh_paneer.png)
+
+**2. Spoiled batch:** raw chicken stored at 12 °C after an 8-hour cold-chain break. The app flags it
+as *Spoiled* and shows that storing at 4 °C would have added 2.7 days.
+
+![Spoiled chicken](docs/screenshots/02_spoiled_chicken.png)
+
+**3. Lab / process parameters:** QA teams can enter measured pH, water activity, initial microbial
+load and humidity. Here, pasteurized milk on day 7 is *Consume Soon*.
+
+![Milk with lab parameters](docs/screenshots/03_milk_lab_parameters.png)
+
+**4. Batch upload:** score a whole CSV of batches and download the predictions.
+
+![Batch upload](docs/screenshots/04_batch_upload.png)
+
+**5. Model performance:** live test-set metrics and evaluation charts.
+
+![Model performance](docs/screenshots/05_model_performance.png)
 
 ## 🚀 Quick start
 
@@ -162,6 +178,7 @@ food-shelf-life-predictor/
 ├── data/
 │   ├── food_shelf_life.csv       # 12,000 simulated batches
 │   └── sample_batches.csv        # 10 demo batches for the CLI / app
+├── docs/screenshots/              # app screenshots used in this README
 ├── models/shelf_life_model.joblib
 ├── notebooks/01_eda_and_modeling.ipynb   # EDA, hurdle analysis, model walkthrough
 ├── reports/
