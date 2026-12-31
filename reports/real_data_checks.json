@@ -1,0 +1,104 @@
+{
+  "growth_equations": {
+    "measurements_used": 230,
+    "measurements_total": 236,
+    "cv_r2": 0.836,
+    "median_abs_error_of_growth_rate_pct": 15.3
+  },
+  "usda_foodkeeper": [
+    {
+      "product": "Raw Chicken",
+      "foodkeeper_entry": "Chicken, whole or parts",
+      "storage": "refrigerator",
+      "temp_c": 4,
+      "days_min": 1,
+      "days_max": 2,
+      "model_days": 7.0,
+      "model_vs_usda": "longer"
+    },
+    {
+      "product": "Minced Mutton",
+      "foodkeeper_entry": "Goat, ground",
+      "storage": "refrigerator",
+      "temp_c": 4,
+      "days_min": 1,
+      "days_max": 2,
+      "model_days": 4.3,
+      "model_vs_usda": "longer"
+    },
+    {
+      "product": "Fresh Fish (Rohu)",
+      "foodkeeper_entry": "Lean fish",
+      "storage": "refrigerator",
+      "temp_c": 4,
+      "days_min": 1,
+      "days_max": 2,
+      "model_days": 5.3,
+      "model_vs_usda": "longer"
+    },
+    {
+      "product": "Cooked Rice",
+      "foodkeeper_entry": "Cooked rice",
+      "storage": "refrigerator",
+      "temp_c": 4,
+      "days_min": 4,
+      "days_max": 6,
+      "model_days": 4.3,
+      "model_vs_usda": "within"
+    },
+    {
+      "product": "Curd (Dahi)",
+      "foodkeeper_entry": "Yogurt",
+      "storage": "refrigerator",
+      "temp_c": 4,
+      "days_min": 7,
+      "days_max": 14,
+      "model_days": 13.5,
+      "model_vs_usda": "within"
+    },
+    {
+      "product": "Paneer",
+      "foodkeeper_entry": "Cottage cheese (closest match)",
+      "storage": "refrigerator",
+      "temp_c": 4,
+      "days_min": 14,
+      "days_max": 14,
+      "model_days": 7.1,
+      "model_vs_usda": "shorter"
+    },
+    {
+      "product": "Spinach",
+      "foodkeeper_entry": "Lettuce, leaf, spinach",
+      "storage": "refrigerator",
+      "temp_c": 4,
+      "days_min": 3,
+      "days_max": 7,
+      "model_days": 6.3,
+      "model_vs_usda": "within"
+    },
+    {
+      "product": "White Bread",
+      "foodkeeper_entry": "Commercial bread products",
+      "storage": "pantry",
+      "temp_c": 25,
+      "days_min": 14,
+      "days_max": 18,
+      "model_days": 4.2,
+      "model_vs_usda": "shorter"
+    }
+  ],
+  "household_fridges": [
+    {
+      "fridge": "A1",
+      "mean_temp_c": 6.8,
+      "Pasteurized Milk: life used vs 4 °C": 1.82,
+      "Raw Chicken: life used vs 4 °C": 1.63
+    },
+    {
+      "fridge": "A2",
+      "mean_temp_c": 6.8,
+      "Pasteurized Milk: life used vs 4 °C": 1.83,
+      "Raw Chicken: life used vs 4 °C": 1.65
+    }
+  ]
+}

@@ -19,6 +19,16 @@
     "macro_f1": 0.8689
   },
   "improvement_vs_baseline_pct": 82.6,
+  "interval_90": {
+    "factor": 1.27,
+    "test_coverage": 0.907
+  },
+  "vs_printed_label": {
+    "label_mae_all": 6.58,
+    "model_mae_all": 1.0,
+    "label_mae_stored_at_8c_or_colder": 6.35,
+    "model_mae_stored_at_8c_or_colder": 1.32
+  },
   "cv_comparison": [
     {
       "model": "Gradient boosting + domain features",
@@ -26,7 +36,7 @@
       "mae_std": 0.0355,
       "mape_pct": 12.675,
       "r2": 0.966,
-      "fit_seconds": 1.2924
+      "fit_seconds": 1.2326
     },
     {
       "model": "Gradient boosting",
@@ -34,7 +44,7 @@
       "mae_std": 0.0274,
       "mape_pct": 12.7495,
       "r2": 0.9623,
-      "fit_seconds": 1.2267
+      "fit_seconds": 1.3785
     },
     {
       "model": "Random forest",
@@ -42,7 +52,7 @@
       "mae_std": 0.0613,
       "mape_pct": 20.6789,
       "r2": 0.9216,
-      "fit_seconds": 1.676
+      "fit_seconds": 1.7823
     },
     {
       "model": "Ridge regression (log target)",
@@ -50,7 +60,7 @@
       "mae_std": 0.1268,
       "mape_pct": 30.7855,
       "r2": 0.7972,
-      "fit_seconds": 0.0265
+      "fit_seconds": 0.0282
     },
     {
       "model": "Product median (baseline)",
@@ -58,7 +68,7 @@
       "mae_std": 0.2432,
       "mape_pct": 107.5124,
       "r2": 0.1428,
-      "fit_seconds": 0.0062
+      "fit_seconds": 0.007
     }
   ],
   "per_product": {

@@ -15,15 +15,22 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from shelflife.logger import evaluate_trace  # noqa: E402
 from shelflife.predictor import ShelfLifePredictor  # noqa: E402
 from shelflife.products import PRODUCT_NAMES, get_product  # noqa: E402
-from shelflife.simulate import FEATURE_COLUMNS, quality_status  # noqa: E402
+from shelflife.simulate import FEATURE_COLUMNS  # noqa: E402
 
 STATUS_STYLE = {
-    "Fresh": ("#0aac23", "✅", "Safe and at best quality."),
+    "Fresh": ("#0aac23", "✅", "Less than half the predicted shelf life is used."),
     "Consume Soon": ("#d28e05", "⚠️", "More than half the shelf life is used. Prioritise for sale / use."),
     "Spoiled": ("#dc3c3d", "⛔", "Predicted beyond end of shelf life. Do not sell or consume."),
+    "Safety Hold": (
+        "#dc3c3d",
+        "⛔",
+        "Too long at warm temperature. Hold the batch whatever the estimate says.",
+    ),
 }
+FOODKEEPER = pd.read_csv(ROOT / "data" / "foodkeeper_reference.csv").set_index("product")
 BLUE, INK_2 = "#257de0", "#666666"
 
 st.set_page_config(page_title="Food Shelf-Life Predictor", page_icon="🥛", layout="wide")
@@ -94,22 +101,34 @@ st.caption(
     "using a gradient-boosting model trained on predictive-microbiology kinetics."
 )
 
-tab_predict, tab_batch, tab_model = st.tabs(["🔮 Predict", "📦 Batch upload", "📊 Model performance"])
+tab_predict, tab_logger, tab_batch, tab_model = st.tabs(
+    ["🔮 Predict", "🌡️ Temperature logger", "📦 Batch upload", "📊 Model performance"]
+)
+
+
+def status_banner(status: str, note: str | None = None) -> None:
+    color, icon, advice = STATUS_STYLE[status]
+    st.markdown(
+        f"<div style='padding:0.8rem 1rem;border-radius:8px;border-left:6px solid {color};"
+        f"background:rgba(0,0,0,0.03)'><b>{icon} {status}</b>: {note or advice}</div>",
+        unsafe_allow_html=True,
+    )
+
 
 # ---------------------------------------------------------------- predict
 with tab_predict:
     out = predictor.predict(record, days_in_storage)
-    color, icon, advice = STATUS_STYLE[out.status]
 
     c1, c2, c3 = st.columns(3)
-    c1.metric("Predicted shelf life", f"{out.shelf_life_days:.1f} days")
+    c1.metric(
+        "Predicted shelf life",
+        f"{out.shelf_life_days:.1f} days",
+        f"90% range {out.low_days:.1f} to {out.high_days:.1f}",
+        delta_color="off",
+    )
     c2.metric("Remaining", f"{out.remaining_days:.1f} days")
     c3.metric("Shelf life used", f"{min(out.life_used_pct, 100):.0f}%")
-    st.markdown(
-        f"<div style='padding:0.8rem 1rem;border-radius:8px;border-left:6px solid {color};"
-        f"background:rgba(0,0,0,0.03)'><b>{icon} {out.status}</b> — {advice}</div>",
-        unsafe_allow_html=True,
-    )
+    status_banner(out.status, out.safety_note)
     st.progress(min(out.life_used_pct / 100, 1.0))
 
     left, right = st.columns([3, 2], gap="large")
@@ -148,7 +167,7 @@ with tab_predict:
         )
         fig.update_xaxes(gridcolor="#eee")
         fig.update_yaxes(gridcolor="#eee", type="log", tickvals=[0.25, 0.5, 1, 2, 5, 10, 20, 50, 100])
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     with right:
         st.subheader("How to extend shelf life")
         tips = predictor.recommendations(record)
@@ -161,6 +180,48 @@ with tab_predict:
             f"Product notes: {p.notes}. Reference: ~{p.ref_shelf_life_days:g} days at "
             f"{p.ref_temp_c:g} °C in an air pack."
         )
+        if product_name in FOODKEEPER.index:
+            fk = FOODKEEPER.loc[product_name]
+            span = f"{fk.days_min}" if fk.days_min == fk.days_max else f"{fk.days_min} to {fk.days_max}"
+            st.caption(
+                f"USDA FoodKeeper advice for home storage ({fk.foodkeeper_entry}, {fk.storage}): **{span} days**. "
+                "Follow the shorter figure for food served to consumers."
+            )
+
+# ---------------------------------------------------------------- logger
+with tab_logger:
+    st.write(
+        "Upload a data-logger export with the columns `hours` and `temp_c`. The app adds up how much shelf life "
+        f"**{product_name}** lost at each logged temperature, using the batch details on the left."
+    )
+    sample_trace = pd.read_csv(ROOT / "data" / "sample_logger.csv")
+    st.download_button("Download sample trace", sample_trace.to_csv(index=False), "sample_logger.csv", "text/csv")
+    trace_file = st.file_uploader("Logger file", type="csv")
+    future_t = st.slider("Storage temperature from now on (°C)", float(lo), float(hi), default_t, 0.5)
+    try:
+        res = evaluate_trace(record, pd.read_csv(trace_file) if trace_file else sample_trace, future_t)
+        t1, t2, t3, t4 = st.columns(4)
+        t1.metric("Shelf life used", f"{min(res.life_used_pct, 100):.0f}%")
+        t2.metric("Left from now on", f"{0 if res.safety == 'discard' else res.remaining_days:.1f} days")
+        t3.metric("Time above 8 °C", f"{res.warm_hours:.1f} h")
+        t4.metric("Same as constant", f"{res.equivalent_temp_c:.1f} °C", help="Constant temperature with equal loss")
+        status_banner(res.status, res.safety_note)
+        tl = res.timeline
+        fig = go.Figure()
+        fig.add_trace(go.Scatter(x=tl["hours"], y=tl["temp_c"], mode="lines", line=dict(color=BLUE, width=2)))
+        fig.add_hline(y=8, line=dict(color="#dc3c3d", dash="dash", width=1), annotation_text="8 °C limit")
+        fig.update_layout(
+            height=300,
+            margin=dict(l=10, r=10, t=10, b=10),
+            plot_bgcolor="white",
+            xaxis_title="Hours",
+            yaxis_title="Logged temperature (°C)",
+        )
+        fig.update_xaxes(gridcolor="#eee")
+        fig.update_yaxes(gridcolor="#eee")
+        st.plotly_chart(fig, width="stretch")
+    except ValueError as exc:
+        st.error(str(exc))
 
 # ---------------------------------------------------------------- batch
 with tab_batch:
@@ -171,13 +232,11 @@ with tab_batch:
     upload = st.file_uploader("Batch file", type="csv")
     df = pd.read_csv(upload) if upload else sample
     try:
-        df["predicted_shelf_life_days"] = predictor.predict_shelf_life(df).round(2)
-        if "days_in_storage" in df:
-            df["remaining_days"] = (df["predicted_shelf_life_days"] - df["days_in_storage"]).clip(lower=0).round(2)
-            df["status"] = quality_status(df["days_in_storage"], df["predicted_shelf_life_days"])
-        first = [c for c in ["batch_id", "product", "predicted_shelf_life_days", "remaining_days", "status"] if c in df]
+        df = predictor.score_batches(df)
+        first = ["batch_id", "product", "predicted_shelf_life_days", "remaining_days", "status", "input_warnings"]
+        first = [c for c in first if c in df]
         df = df[first + [c for c in df.columns if c not in first]]
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width="stretch", hide_index=True)
         st.download_button("Download predictions", df.to_csv(index=False), "predictions.csv", "text/csv")
     except (ValueError, KeyError) as exc:
         st.error(f"Could not score this file: {exc}")
@@ -205,4 +264,4 @@ with tab_model:
     ):
         f = fig_dir / f"{name}.png"
         if f.exists():
-            col.image(str(f), use_container_width=True)
+            col.image(str(f), width="stretch")

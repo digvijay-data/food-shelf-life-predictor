@@ -24,7 +24,7 @@ import pandas as pd
 from sklearn.base import clone
 from sklearn.inspection import permutation_importance
 from sklearn.metrics import confusion_matrix
-from sklearn.model_selection import KFold, cross_validate, train_test_split
+from sklearn.model_selection import KFold, cross_val_predict, cross_validate, train_test_split
 
 from . import plots
 from .modeling import build_models, regression_scores, status_scores
@@ -91,6 +91,23 @@ def main(n_samples: int = 12_000, seed: int = 42) -> dict:
     print(f"3/5 Training best model: {best_name}")
     model = clone(build_models(seed)[best_name]).fit(X_train, y_train)
     pred = model.predict(X_test)
+
+    # 90 % interval: the ratio actual / predicted on out-of-fold training batches.
+    folds = KFold(n_splits=5, shuffle=True, random_state=seed)
+    oof = cross_val_predict(clone(build_models(seed)[best_name]), X_train, y_train, cv=folds)
+    interval_factor = float(np.exp(np.quantile(np.abs(np.log(y_train / oof)), 0.90)))
+    ratio = np.abs(np.log(y_test / pred))
+    interval_coverage = float(np.mean(ratio <= np.log(interval_factor)))
+
+    # What a printed label does: one fixed reference life per product, whatever the storage.
+    label = test_df["product"].map(lambda p: PRODUCT_BY_NAME[p].ref_shelf_life_days)
+    chilled = test_df["storage_temp_c"] <= 8
+    label_mae = {
+        "label_mae_all": float(np.mean(np.abs(label - y_test))),
+        "model_mae_all": float(np.mean(np.abs(pred - y_test))),
+        "label_mae_stored_at_8c_or_colder": float(np.mean(np.abs(label - y_test)[chilled])),
+        "model_mae_stored_at_8c_or_colder": float(np.mean(np.abs(pred - y_test)[chilled])),
+    }
 
     scores = regression_scores(y_test, pred).as_dict()
     status = status_scores(test_df["days_in_storage"], y_test, pred)
@@ -160,6 +177,8 @@ def main(n_samples: int = 12_000, seed: int = 42) -> dict:
         "test_regression": scores,
         "test_quality_status": status,
         "improvement_vs_baseline_pct": round(100 * (1 - scores["mae_days"] / baseline_mae), 1),
+        "interval_90": {"factor": round(interval_factor, 3), "test_coverage": round(interval_coverage, 3)},
+        "vs_printed_label": {k: round(v, 2) for k, v in label_mae.items()},
         "cv_comparison": comparison.round(4).to_dict(orient="records"),
         "per_product": per_product.round(3).to_dict(orient="index"),
         "permutation_importance_mae_days": importance.round(4).to_dict(),
@@ -168,7 +187,13 @@ def main(n_samples: int = 12_000, seed: int = 42) -> dict:
 
     (ROOT / "models").mkdir(exist_ok=True)
     joblib.dump(
-        {"model": model, "model_name": best_name, "metrics": metrics, "features": FEATURE_COLUMNS},
+        {
+            "model": model,
+            "model_name": best_name,
+            "metrics": metrics,
+            "features": FEATURE_COLUMNS,
+            "interval_factor": interval_factor,
+        },
         ROOT / "models" / "shelf_life_model.joblib",
         compress=3,
     )

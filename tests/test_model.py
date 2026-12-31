@@ -57,7 +57,8 @@ RECORD = dict(
 @needs_model
 def test_predictor_end_to_end():
     pred = ShelfLifePredictor()
-    out = pred.predict(RECORD, days_in_storage=1.0)
+    out = pred.predict(RECORD | {"storage_temp_c": 4.0, "temp_abuse_hours": 0.0}, days_in_storage=1.0)
+    assert out.low_days < out.shelf_life_days < out.high_days
     assert 0.25 <= out.shelf_life_days <= 120
     assert out.remaining_days == pytest.approx(max(out.shelf_life_days - 1.0, 0))
     assert out.status in {"Fresh", "Consume Soon", "Spoiled"}

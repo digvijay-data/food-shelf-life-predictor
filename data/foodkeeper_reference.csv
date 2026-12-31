@@ -1,0 +1,9 @@
+product,foodkeeper_entry,storage,temp_c,days_min,days_max
+Raw Chicken,"Chicken, whole or parts",refrigerator,4,1,2
+Minced Mutton,"Goat, ground",refrigerator,4,1,2
+Fresh Fish (Rohu),Lean fish,refrigerator,4,1,2
+Cooked Rice,Cooked rice,refrigerator,4,4,6
+Curd (Dahi),Yogurt,refrigerator,4,7,14
+Paneer,Cottage cheese (closest match),refrigerator,4,14,14
+Spinach,"Lettuce, leaf, spinach",refrigerator,4,3,7
+White Bread,Commercial bread products,pantry,25,14,18
